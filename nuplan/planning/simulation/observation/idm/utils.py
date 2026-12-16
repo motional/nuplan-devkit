@@ -102,9 +102,10 @@ def create_path_from_se2(states: List[StateSE2]) -> InterpolatedPath:
     """
     progress_list = calculate_progress(states)
 
-    # Find indices where the progress states are repeated and to be filtered out.
+    # np.diff is one entry shorter than the states. The first state is not a
+    # repeat, and each later state is a repeat when it did not move.
     progress_diff = np.diff(progress_list)
-    repeated_states_mask = np.isclose(progress_diff, 0.0)
+    repeated_states_mask = np.concatenate(([False], np.isclose(progress_diff, 0.0)))
 
     progress_states = [
         ProgressStateSE2(progress=progress, x=point.x, y=point.y, heading=point.heading)
