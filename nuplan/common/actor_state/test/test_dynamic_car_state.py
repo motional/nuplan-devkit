@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import MagicMock, Mock, patch
 
 import numpy as np
+import numpy.typing as npt
 
 from nuplan.common.actor_state.dynamic_car_state import DynamicCarState, get_acceleration_shifted, get_velocity_shifted
 from nuplan.common.actor_state.state_representation import StateVector2D
@@ -47,7 +48,7 @@ class TestDynamicCarState(unittest.TestCase):
         actual_acceleration = get_acceleration_shifted(
             self.displacement, self.reference_vector, self.angular_velocity, angular_acceleration
         )
-        np.testing.assert_array_almost_equal(StateVector2D(2.848, 3.948).array, actual_acceleration.array, 6)
+        np.testing.assert_array_almost_equal(StateVector2D(1.752, 3.788).array, actual_acceleration.array, 6)
 
         # No displacement
         actual_acceleration = get_acceleration_shifted(
@@ -150,6 +151,19 @@ class TestDynamicCarState(unittest.TestCase):
             angular_acceleration=angular_accel,
             tire_steering_rate=tire_steering_rate,
         )
+
+
+    def test_acceleration_transfer_matches_finite_differences(self) -> None:
+        """The transferred acceleration matches finite differences of a body rotating about its rear axle."""
+        r, w0, alpha, h = 1.461, 0.5, 0.3, 1e-4
+
+        def center(t: float) -> npt.NDArray[np.float64]:
+            theta = w0 * t + 0.5 * alpha * t**2
+            return r * np.array([np.cos(theta), np.sin(theta)])
+
+        expected = (center(h) - 2 * center(0) + center(-h)) / h**2
+        actual = get_acceleration_shifted(StateVector2D(r, 0), StateVector2D(0, 0), w0, alpha)
+        np.testing.assert_array_almost_equal(expected, actual.array, 4)
 
 
 if __name__ == '__main__':
