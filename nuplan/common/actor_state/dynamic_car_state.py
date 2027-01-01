@@ -38,8 +38,10 @@ def get_acceleration_shifted(
     :param ref_angular_accel: [rad/s^2] The angular acceleration of the body around the vertical axis
     :return: [m/s^2] The acceleration vector at the given displacement.
     """
-    centripetal_acceleration_term = displacement.array * ref_angular_vel**2
-    angular_acceleration_term = displacement.array * ref_angular_accel
+    # The centripetal acceleration points from the query point back towards the reference point.
+    centripetal_acceleration_term = -displacement.array * ref_angular_vel**2
+    # The angular acceleration term is perpendicular to the displacement, like the velocity term above.
+    angular_acceleration_term = np.array([-displacement.y * ref_angular_accel, displacement.x * ref_angular_accel])
 
     return StateVector2D(*(ref_accel.array + centripetal_acceleration_term + angular_acceleration_term))
 
