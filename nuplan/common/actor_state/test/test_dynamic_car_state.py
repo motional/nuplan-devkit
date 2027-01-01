@@ -153,9 +153,6 @@ class TestDynamicCarState(unittest.TestCase):
         )
 
 
-if __name__ == '__main__':
-    unittest.main()
-
     def test_acceleration_transfer_matches_finite_differences(self) -> None:
         """The transferred acceleration matches finite differences of a body rotating about its rear axle."""
         r, w0, alpha, h = 1.461, 0.5, 0.3, 1e-4
@@ -167,3 +164,7 @@ if __name__ == '__main__':
         expected = (center(h) - 2 * center(0) + center(-h)) / h**2
         actual = get_acceleration_shifted(StateVector2D(r, 0), StateVector2D(0, 0), w0, alpha)
         np.testing.assert_array_almost_equal(expected, actual.array, 4)
+
+
+if __name__ == '__main__':
+    unittest.main()
